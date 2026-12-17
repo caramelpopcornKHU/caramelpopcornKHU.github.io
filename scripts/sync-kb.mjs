@@ -65,6 +65,22 @@ if (bad) {
   process.exit(1);
 }
 
+// 문체 경고 (중단하지 않음): AI티 나는 패턴. 규칙은 프로젝트 루트 CLAUDE.md "쓰지 않는 것"
+const STYLE = [
+  [/\((팀 구현|팀이 구현|제 담당|팀 설계|팀 공동|발표 자료|제 기억|직접 실행|AI 도구가[^)]*)\)/, '담당·출처 괄호 메모'],
+  [/^##+ (출발|재료)\s*:/m, '풀어 쓴 제목'],
+  [/배웠습니다|알게 됐습니다/, '교훈형 마무리'],
+  [/(라고 (합니다|부릅니다)|기록하지 않았습니다|재 보지 않았습니다|눈대중|임의로 정한)/, '용어 풀이·자기비하'],
+  [/AI 도구와[^.]*다시 읽|지적받/, '메타 서술'],
+];
+for (const { from } of files) {
+  const text = readFileSync(from, 'utf8');
+  for (const [re, label] of STYLE) {
+    const m = text.match(re);
+    if (m) console.warn(`⚠ 문체(${label}): "${m[0]}" in ${from.split(/[\\/]/).pop()}`);
+  }
+}
+
 // 이미지: 원고가 참조하는 /images/... 파일이 assets에 있는지, alt가 비어 있지 않은지 검사
 const assetsSrc = join(src, 'assets');
 let imgBad = 0;
