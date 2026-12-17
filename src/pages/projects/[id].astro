@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const home = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.lede || d.title,
+  inLanguage: 'ko',
+  author: { '@type': 'Person', name: '정형민' },
+  mainEntityOfPage: new URL(`projects/${entry.id}/`, Astro.site!).href,
+};
+---
+
+<Base title={d.title} description={d.lede || d.title} path={`/projects/${entry.id}/`} type="article" jsonLd={jsonLd}>
+  <div class="container">
+    <header class="detail-head">
+      <p class="crumb"><a href={`${home}#projects`}>← 프로젝트 목록</a></p>
+      {d.badge && <span class="badge">{d.badge}</span>}
+      <h1>{d.title}</h1>
+      <dl class="facts">
+        <div><dt>기간</dt><dd>{d.period}</dd></div>
+        <div><dt>유형</dt><dd>{d.kind} · {d.team}</dd></div>
+        <div><dt>내 역할</dt><dd>{d.role}</dd></div>
+        <div>
+          <dt>기술</dt>
+          <dd>
+            <ul class="chips" aria-label="사용 기술">
+              {d.stack.map((s) => <li class="chip">{s}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      {
+        (d.links.github || d.links.tistory) && (
+          <div class="detail-links">
+            {d.links.github && <a class="btn" href={d.links.github} rel="noopener">GitHub 레포</a>}
+            {d.links.tistory && <a class="btn" href={d.links.tistory} rel="noopener">기술 블로그 글</a>}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="detail-layout">
+      <article class="prose">
+        <Content />
+        <nav class="pager" aria-label="다른 프로젝트">
+          {
+            prev ? (
+              <a class="prev" href={`${home}projects/${prev.id}/`}>
+                <small>← 이전</small>
+                {prev.data.short}
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next ? (
+              <a class="next" href={`${home}projects/${next.id}/`}>
+                <small>다음 →</small>
+                {next.data.short}
+              </a>
+            ) : (
+              <span />
+            )
+          }
+        </nav>
+      </article>
+    </div>
+  </div>
+  <dialog class="lightbox" aria-label="크게 보기">
+    <img alt="" />
+  </dialog>
+  <script>
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+    const big = dlg.querySelector('img')!;
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        dlg.showModal();
+      });
+    });
+    dlg.addEventListener('click', () => dlg.close());
+  </script>
+</Base>

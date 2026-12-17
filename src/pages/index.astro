@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+const site = (await getCollection('site'))[0].data;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const others = projects.filter((p) => !p.data.featured);
+const shortOf = Object.fromEntries(projects.map((p) => [p.id, p.data.short]));
+const shortTitle = (id: string) => shortOf[id] ?? id;
+
+const home = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const kindLabel = { edu: '학력·교육', project: '프로젝트', award: '수상' } as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  description: site.description,
+  url: Astro.site!.href,
+  sameAs: [site.links.github, site.links.tistory],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: '경희대학교' },
+};
+---
+
+<Base
+  title={`${site.name} 포트폴리오`}
+  description={site.description}
+  path="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <h1>{site.name}</h1>
+      <div class="hero-about">
+        {site.about.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#projects">프로젝트 보기</a>
+        <a class="btn" href={site.links.github} rel="noopener">GitHub</a>
+        <a class="btn" href={site.links.tistory} rel="noopener">기술 블로그</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about" aria-labelledby="about-h">
+    <div class="container">
+      <span class="eyebrow">Timeline</span>
+      <h2 class="section-title" id="about-h">타임라인</h2>
+      <div class="about-grid">
+        <div class="certs">
+          <h3>자격·어학</h3>
+          <ul class="chips">
+            {site.certs.map((c) => <li class="chip">{c}</li>)}
+          </ul>
+        </div>
+        <ol class="timeline" aria-label="타임라인">
+          {
+            [...site.timeline].reverse().map((t) => (
+              <li class={t.kind}>
+                <div class="tl-meta">
+                  <span>{t.period}</span>
+                  <span class="tl-kind">{kindLabel[t.kind]}</span>
+                </div>
+                <div class="tl-title">
+                  {t.project ? <a href={`${home}projects/${t.project}/`}>{t.title}</a> : t.title}
+                </div>
+                {t.detail && <div class="tl-detail">{t.detail}</div>}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="skills" aria-labelledby="skills-h">
+    <div class="container">
+      <h2 class="section-title" id="skills-h">Skills</h2>
+      <div class="skills-grid">
+        {
+          site.skills.map((g) => (
+            <div class="card skill-group">
+              <h3>{g.group}</h3>
+              <ul class="skill-list">
+                {g.items.map((it) => (
+                  <li>
+                    <div class="skill-name">{it.name}</div>
+                    <p class="skill-note">{it.note}</p>
+                    {it.projects.length > 0 && (
+                      <ul class="chips" aria-label={`${it.name}을 쓴 프로젝트`}>
+                        {it.projects.map((pid) => (
+                          <li>
+                            <a class="chip" href={`${home}projects/${pid}/`}>
+                              {shortTitle(pid)}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="projects" aria-labelledby="projects-h">
+    <div class="container">
+      <span class="eyebrow">Projects</span>
+      <h2 class="section-title" id="projects-h">프로젝트</h2>
+      <div class="feature-list">
+        {featured.map((p) => <ProjectCard id={p.id} {...p.data} variant="feature" />)}
+      </div>
+      <h3 class="subhead">그 밖의 프로젝트 (최신순)</h3>
+      <div class="project-grid others">
+        {others.map((p) => <ProjectCard id={p.id} {...p.data} variant="compact" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="contact" aria-labelledby="contact-h">
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h2 class="section-title" id="contact-h">연락</h2>
+      <ul class="contact-list">
+        <li><span class="label">GitHub</span><a href={site.links.github} rel="noopener">{site.links.github.replace('https://', '')}</a></li>
+        <li><span class="label">기술 블로그</span><a href={site.links.tistory} rel="noopener">{site.links.tistory.replace('https://', '').replace(/\/$/, '')}</a></li>
+        {site.links.email && <li><span class="label">이메일</span><a href={`mailto:${site.links.email}`}>{site.links.email}</a></li>}
+      </ul>
+    </div>
+  </section>
+</Base>

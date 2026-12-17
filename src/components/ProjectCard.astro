@@ -1,0 +1,58 @@
+---
+interface Cover {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+interface Props {
+  id: string;
+  title: string;
+  cardTitle?: string;
+  cardStack?: string[];
+  summary: string;
+  covers?: Cover[];
+  period: string;
+  team: string;
+  kind: string;
+  stack: string[];
+  badge?: string;
+  variant?: 'feature' | 'compact';
+}
+const { id, title: fullTitle, cardTitle, cardStack, summary, covers = [], period, team, kind, stack: fullStack, badge, variant = 'compact' } = Astro.props;
+const title = cardTitle ?? fullTitle;
+const stack = cardStack ?? fullStack;
+const home = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const img = (src: string) => (src.startsWith('/') ? `${home}${src.slice(1)}` : src);
+const shown = covers.slice(0, 1);
+const chips = variant === 'feature' ? stack.slice(0, 6) : stack.slice(0, 4);
+---
+
+<article class={`card project-card ${variant}`}>
+  {
+    shown.length > 0 && (
+      <div class={`pc-media n${shown.length}`}>
+        {shown.map((c) => (
+          <figure>
+            <div class="pc-frame">
+              <img src={img(c.src)} alt={c.alt} loading="lazy" decoding="async" />
+            </div>
+          </figure>
+        ))}
+      </div>
+    )
+  }
+  <div class="pc-body">
+    <div class="meta">
+      {badge && <span class="badge">{badge}</span>}
+      <span>{period}</span>
+      <span>{team}</span>
+    </div>
+    <h3><a href={`${home}projects/${id}/`}>{title}</a></h3>
+    <p class="summary">{summary}</p>
+    {variant === 'compact' && <p class="kind">{kind}</p>}
+    <ul class="chips" aria-label="사용 기술">
+      {chips.map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    <span class="more" aria-hidden="true">자세히 보기 →</span>
+  </div>
+</article>
