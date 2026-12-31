@@ -13,9 +13,10 @@ npm run preview  # 빌드 결과 미리보기
 ```
 
 ## 구조
-- `src/pages/index.astro`: Hero / About(타임라인) / Skills / Projects(featured 상단) / Contact
+- `src/pages/index.astro`: Hero / Projects(featured 상단) / Skills / About(타임라인) / Contact
 - `src/pages/projects/[id].astro`: 프로젝트 상세 (맨 위 한눈 요약 → 진행 순서 → 결과 → 한계)
 - `src/layouts/Base.astro`: SEO·OG·JSON-LD, 다크모드(저장된 선택, 없으면 기본 다크)
+- `scripts/make-brand.mjs`: popcorn lab 심볼·히어로 등고선·파비콘 생성 (`src/assets/*.svg`, `public/favicon.svg`). 결과 SVG를 직접 고치지 않는다
 - `scripts/make-og.mjs`: `public/og.png` 생성 (Windows 맑은 고딕 사용, 다른 OS는 `FONT_REGULAR`·`FONT_BOLD` 지정). `site.md`의 이름·역할·한 줄 소개가 바뀌면 다시 실행
 - `.github/workflows/deploy.yml`: main 브랜치 push 시 Pages 배포
 

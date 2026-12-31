@@ -18,21 +18,21 @@ const tagline = ((md.match(/^about:\r?\n  - (.+?)\r?$/m) ?? [])[1] ?? '').split(
 
 const W = 1200;
 const H = 630;
+const contour = readFileSync(join(root, 'src', 'assets', 'contour.svg'), 'utf8')
+  .replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')
+  .replace(/ (pathLength|style)="[^"]*"/g, '');
 const bg = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <rect width="${W}" height="${H}" fill="#101018"/>
-    <rect x="0" y="0" width="14" height="${H}" fill="#f0f0f9"/>
-    <circle cx="1040" cy="150" r="260" fill="#1b1b21"/>
-    <circle cx="1100" cy="560" r="170" fill="#16161d"/>
-    <path d="M1040 70c-33 0-60 26-60 58 0 43 60 118 60 118s60-75 60-118c0-32-27-58-60-58z" fill="#ababb3"/>
-    <circle cx="1040" cy="128" r="24" fill="#1b1b21"/>
+    <style>path{fill:none;stroke:#e8d523;stroke-width:1.6}.c-low{opacity:.28}.c-line{opacity:.75}.c-base{stroke-width:4}.c-peak{stroke:#f4f1e6;stroke-width:2}</style>
+    <rect width="${W}" height="${H}" fill="#11110f"/>
+    <g transform="translate(610 -5)">${contour}</g>
   </svg>`,
 );
 
 const text = async (t, font, size, color, width) =>
   sharp({
     text: {
-      text: `<span foreground="${color}" size="${size * 1024}">${t.replace(/&/g, '&amp;')}</span>`,
+      text: `<span foreground="${color}" weight="${font === fontBold ? 'bold' : 'normal'}" size="${size * 1024}">${t.replace(/&/g, '&amp;')}</span>`,
       fontfile: font,
       font: 'Malgun Gothic',
       rgba: true,
@@ -45,8 +45,9 @@ const text = async (t, font, size, color, width) =>
     .toBuffer();
 
 const layers = [
-  { input: await text(name, fontBold, 92, '#f0f0f9', 900), left: 90, top: 150 },
-  { input: await text(tagline, fontRegular, 34, '#ababb3', 880), left: 90, top: 290 },
+  { input: await text('popcorn lab', fontBold, 40, '#e8d523', 500), left: 80, top: 80 },
+  { input: await text(name, fontBold, 104, '#f4f1e6', 560), left: 80, top: 250 },
+  { input: await text(tagline, fontRegular, 27, '#aba899', 560), left: 80, top: 410 },
 ];
 
 await sharp(bg).composite(layers).png({ compressionLevel: 9 }).toFile(join(root, 'public', 'og.png'));
